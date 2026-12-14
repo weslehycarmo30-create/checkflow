@@ -9,7 +9,7 @@ Trabalho feito sozinho, seguindo o "Prompt da noite". Não houve merge, deploy, 
 | 1 | Guia "Comece em 3 passos" no painel vazio. O colaborador vê uma mensagem própria. | `feat/primeiros-passos` | [#27](https://github.com/weslehycarmo30-create/checkflow/pull/27) | tsc OK, lint 0, `npm test` 141/141 (3 testes novos) |
 | 2 | Páginas `/termos` e `/privacidade` (LGPD), com aviso de revisão jurídica e links na landing e no cadastro | `feat/termos-privacidade` | [#28](https://github.com/weslehycarmo30-create/checkflow/pull/28) | tsc OK, lint 0, `npm test` 142/142 (4 testes novos). Conferido no navegador em 375 px. |
 | 3 | `docs/ROTEIRO_DEMO_1_MINUTO.md`. O seed local só está descrito, não foi criado. | `feat/demo-seguro` | [#29](https://github.com/weslehycarmo30-create/checkflow/pull/29) | Documentação; nomes dos botões conferidos no código |
-| 4 | `ESTADO_ATUAL_DO_PROJETO.md` atualizado, `docs/CHECKLIST_DEPLOY_MANHA.md` criado e estas notas | `docs/estado-e-proximos-passos` | ver abaixo | `npm run deploy:cloudflare` (dry-run) passou |
+| 4 | `ESTADO_ATUAL_DO_PROJETO.md` atualizado, `docs/CHECKLIST_DEPLOY_MANHA.md` criado e estas notas | `docs/estado-e-proximos-passos` | [#30](https://github.com/weslehycarmo30-create/checkflow/pull/30) | `npm run deploy:cloudflare` (dry-run) passou |
 
 Antes da lista, também entrou no `main` o PR #26: as telas internas passaram a usar o roteador do app. O e2e local passou com 27/27 passos.
 
