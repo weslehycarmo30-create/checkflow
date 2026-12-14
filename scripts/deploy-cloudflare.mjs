@@ -2,6 +2,7 @@
 //
 //   npm run deploy:cloudflare            -> build + dry-run (nada é publicado)
 //   npm run deploy:cloudflare -- --apply -> build + publicação real em produção
+//   npm run deploy:cloudflare -- --apply --workers-dev -> idem, no endereço *.workers.dev (sem domínio)
 //
 // Requer `wrangler login` (ou CLOUDFLARE_API_TOKEN) feito pelo responsável.
 // As variáveis públicas do Supabase vêm do .env.local (o wrangler oculta os valores no log).
@@ -13,6 +14,8 @@ import { resolve } from "node:path";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const apply = process.argv.includes("--apply");
+// --workers-dev: publica sem o Custom Domain, no endereço *.workers.dev da conta.
+const workersDev = process.argv.includes("--workers-dev");
 
 function readEnvFile(path) {
   const values = {};
@@ -49,10 +52,11 @@ function run(command, args) {
 console.log("1/2 Build verificado...");
 run("npm", ["run", "build"]);
 
-console.log(apply ? "2/2 Publicando em PRODUÇÃO (checkflow.tec.br)..." : "2/2 Dry-run (use --apply para publicar)...");
+const target = workersDev ? "endereço provisório *.workers.dev" : "checkflow.tec.br";
+console.log(apply ? `2/2 Publicando em PRODUÇÃO (${target})...` : `2/2 Dry-run para ${target} (use --apply para publicar)...`);
 run("npx", [
   "wrangler", "deploy",
-  "--config", "deploy/wrangler.production.jsonc",
+  "--config", workersDev ? "deploy/wrangler.workers-dev.jsonc" : "deploy/wrangler.production.jsonc",
   "--var", `NEXT_PUBLIC_SUPABASE_URL:${env.NEXT_PUBLIC_SUPABASE_URL}`,
   "--var", `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:${publicKey}`,
   ...(apply ? [] : ["--dry-run"]),

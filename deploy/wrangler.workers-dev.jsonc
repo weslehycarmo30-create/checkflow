@@ -1,0 +1,16 @@
+// Publicação provisória do CheckFlow no endereço *.workers.dev da conta,
+// enquanto a zona checkflow.tec.br não está ativa na Cloudflare.
+// Igual a wrangler.production.jsonc, só que sem o Custom Domain.
+// Uso: npm run deploy:cloudflare -- --apply --workers-dev
+{
+  "name": "checkflow-universal",
+  "main": "../dist/server/index.js",
+  "compatibility_date": "2026-09-03",
+  "compatibility_flags": ["nodejs_compat"],
+  "no_bundle": true,
+  "rules": [{ "type": "ESModule", "globs": ["**/*.js", "**/*.mjs"] }],
+  "assets": { "directory": "../dist/client", "binding": "ASSETS" },
+  "images": { "binding": "IMAGES" },
+  "observability": { "enabled": true },
+  "workers_dev": true
+}
