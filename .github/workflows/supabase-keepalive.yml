@@ -1,0 +1,53 @@
+# Mantém o projeto Supabase de produção acordado e avisa se ele cair.
+# O plano grátis pausa o projeto depois de ~7 dias sem uso; com ele pausado,
+# ninguém consegue entrar nem criar conta no CheckFlow.
+# Uma vez por dia este job lê a configuração pública do site publicado
+# (a mesma que o navegador recebe) e faz uma consulta simples no banco.
+# Se o banco não responder, o job falha e o GitHub manda e-mail ao dono do repositório.
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # todo dia, 06:17 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Endereço do site publicado. Troque pela variável CHECKFLOW_SITE_URL do repositório
+      # quando o domínio checkflow.tec.br estiver ativo.
+      SITE_URL: ${{ vars.CHECKFLOW_SITE_URL || 'https://checkflow-universal.weslehy-carmo30.workers.dev' }}
+    steps:
+      - name: Consultar o banco pela configuração pública do site
+        run: |
+          set -euo pipefail
+          config=$(curl -fsS --max-time 30 "$SITE_URL/api/supabase-config")
+          url=$(echo "$config" | jq -r '.url')
+          key=$(echo "$config" | jq -r '.publicKey')
+          if [ -z "$url" ] || [ "$url" = "null" ] || [ -z "$key" ] || [ "$key" = "null" ]; then
+            echo "::error::O site não devolveu a configuração pública do Supabase."
+            exit 1
+          fi
+          case "$key" in sb_secret_*) echo "::error::O site está expondo uma chave secreta."; exit 1;; esac
+          echo "::add-mask::$key"
+
+          auth=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -H "apikey: $key" "$url/auth/v1/settings")
+          # Consulta real no banco. Sem login a resposta esperada é 401/403 (acesso negado pelas regras),
+          # o que já prova que o banco executou a consulta.
+          db=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -H "apikey: $key" "$url/rest/v1/organizations?select=id&limit=1")
+          echo "login (auth): HTTP $auth"
+          echo "banco (rest): HTTP $db"
+
+          if [ "$auth" != "200" ]; then
+            echo "::error::O login do Supabase não respondeu (HTTP $auth). O projeto pode estar pausado: abra o painel do Supabase e clique em Restore project."
+            exit 1
+          fi
+          case "$db" in
+            200|401|403) echo "Banco acordado." ;;
+            *) echo "::error::O banco do Supabase não respondeu (HTTP $db). O projeto pode estar pausado."; exit 1 ;;
+          esac
