@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- signed private evidence URLs must not pass through the public image optimizer */
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { PrivateRouteGuard } from "../../private-route-guard";
 import { initializeSupabaseBrowserClient } from "../../../lib/supabase";
 import { FeedbackMessage, useFeedback } from "../../feedback";
@@ -32,6 +33,7 @@ type Execution = { id: string; status: "in_progress" | "paused" | "completed"; s
 type AnswerValue = boolean | string | number | null;
 
 export default function ChecklistExecution({ assignmentId }: { assignmentId: string }) {
+  const router = useRouter();
   const [assignment,setAssignment] = useState<Assignment | null>(null);
   const [checklist,setChecklist] = useState<Checklist | null>(null);
   const [sections,setSections] = useState<Section[]>([]);
@@ -379,7 +381,7 @@ export default function ChecklistExecution({ assignmentId }: { assignmentId: str
 
   return <main className="execution-page">
     <PrivateRouteGuard />
-    <header className="execution-header"><button className="back-link" onClick={()=>{window.location.href="/dashboard"}}>← Minhas tarefas</button>{execution&&<span className={`execution-status ${execution.status}`}>{execution.status==="paused"?"Pausado":execution.status==="completed"?(invalidPersistedCompletion?"Inconsistência detectada":"Finalizado"):"Em execução"}</span>}</header>
+    <header className="execution-header"><button className="back-link" onClick={()=>{router.push("/dashboard")}}>← Minhas tarefas</button>{execution&&<span className={`execution-status ${execution.status}`}>{execution.status==="paused"?"Pausado":execution.status==="completed"?(invalidPersistedCompletion?"Inconsistência detectada":"Finalizado"):"Em execução"}</span>}</header>
     {loading&&<section className="execution-card"><p>Carregando checklist...</p></section>}
     {!loading&&error&&!assignment&&<section className="execution-card detail-error"><h1>Acesso indisponível</h1><p>{error}</p><button className="secondary" onClick={load}>Tentar novamente</button></section>}
     {!loading&&assignment&&checklist&&<div className="execution-shell">

@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- private correction evidence uses a temporary signed URL */
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { PrivateRouteGuard } from "../private-route-guard";
 import { initializeSupabaseBrowserClient } from "../../lib/supabase";
 import { FeedbackMessage, useFeedback } from "../feedback";
@@ -36,6 +37,7 @@ const labels:Record<string,string> = {
 };
 
 export default function ActionPlans() {
+  const router = useRouter();
   const [plans,setPlans] = useState<Plan[]>([]);
   const [occurrences,setOccurrences] = useState<Occurrence[]>([]);
   const [members,setMembers] = useState<Member[]>([]);
@@ -197,7 +199,7 @@ export default function ActionPlans() {
 
   return <main className="detail-page action-page">
     <PrivateRouteGuard />
-    <button className="back-link" onClick={()=>{window.location.href="/dashboard"}}>← Voltar ao painel</button>
+    <button className="back-link" onClick={()=>{router.push("/dashboard")}}>← Voltar ao painel</button>
     <div className="action-shell">
       <section className="detail-card action-heading"><div><span className="segment">Módulo operacional</span><h1>Planos de ação</h1><p>Correções objetivas, com responsável, prazo e evidência.</p></div></section>
       {loading&&<section className="detail-card"><p>Carregando planos de ação...</p></section>}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { PrivateRouteGuard } from "../../private-route-guard";
 import { initializeSupabaseBrowserClient } from "../../../lib/supabase";
 import { FeedbackMessage, useFeedback } from "../../feedback";
@@ -32,6 +33,7 @@ type Assignment = {
 type AssignmentExecution = { assignment_id: string; status: "pending" | "in_progress" | "paused" | "completed" | "cancelled" };
 
 export default function ChecklistDetail({ checklistId }: { checklistId: string }) {
+  const router = useRouter();
   const [checklist,setChecklist] = useState<Checklist | null>(null);
   const [sections,setSections] = useState<Section[]>([]);
   const [members,setMembers] = useState<Member[]>([]);
@@ -207,7 +209,7 @@ showFeedback("Checklist atualizado e confirmado no banco.");
         }
       }
       showFeedback("Cópia criada como rascunho. Abrindo...");
-      window.location.href = `/checklists/${created.id}`;
+      router.push(`/checklists/${created.id}`);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Falha ao duplicar o checklist.");
     } finally {
@@ -409,7 +411,7 @@ showFeedback("Item removido.");
 
   return <main className="detail-page">
     <PrivateRouteGuard />
-    <button className="back-link" onClick={()=>{window.location.href="/dashboard"}}>← Voltar para a lista</button>
+    <button className="back-link" onClick={()=>{router.push("/dashboard")}}>← Voltar para a lista</button>
     {loading&&<section className="detail-card"><p>Carregando checklist...</p></section>}
     {!loading&&error&&!checklist&&<section className="detail-card detail-error"><h1>Acesso indisponível</h1><p>{error}</p><button className="secondary" onClick={load}>Tentar novamente</button></section>}
     {!loading&&checklist&&<div className="detail-layout">
